@@ -1,0 +1,49 @@
+---
+- name: Configurar servidores Ubuntu y desplegar app mínima
+  hosts: ubuntu-servers
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Actualizar caché de apt y paquetes instalados
+      apt:
+        update_cache: yes
+        upgrade: dist
+        cache_valid_time: 3600
+
+    - name: Asegurar que python3 está presente (necesario para Ansible)
+      apt:
+        name: python3
+        state: present
+
+    - name: Crear usuario 'itla' (si no existe)
+      user:
+        name: itla
+        comment: "Usuario ITLA"
+        shell: /bin/bash
+        state: present
+        create_home: yes
+
+    - name: Crear carpeta /home/itla/app (propiedad itla)
+      file:
+        path: /home/itla/app
+        state: directory
+        owner: itla
+        group: itla
+        mode: "0755"
+
+    - name: Crear archivo hola.txt en /home/itla/app
+      copy:
+        dest: /home/itla/app/hola.txt
+        content: "Hola desde Ansible en {{ inventory_hostname }}\n"
+        owner: itla
+        group: itla
+        mode: "0644"
+
+    - name: Instalar paquetes cowsay y htop
+      apt:
+        name:
+          - cowsay
+          - htop
+        state: present
+        update_cache: yes
